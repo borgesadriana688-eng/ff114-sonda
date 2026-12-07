@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 PORT = int(os.environ.get("PORT", "3000"))
 PUBLIC = os.environ.get("PUBLIC_URL", "https://ff114-sonda.onrender.com").rstrip("/")
 MAX = 400
+MODE = {"v": "json"}
 LOG = []
 LOCK = threading.Lock()
 
@@ -61,6 +62,9 @@ class H(BaseHTTPRequestHandler):
         if path == "/__log":
             with LOCK:
                 return self.send_json(200, {"total": len(LOG), "requests": LOG[-150:]})
+        if path.startswith("/__mode/"):
+            MODE["v"] = path.split("/__mode/",1)[1]
+            return self.send_json(200, {"mode": MODE["v"]})
         if path == "/__clear":
             with LOCK:
                 LOG.clear()
@@ -75,7 +79,21 @@ class H(BaseHTTPRequestHandler):
         c = cfg()
         low = u.path.lower()
         if low.startswith("/live") or "version" in low or "ver.php" in low:
-            return self.send_json(200, c.get("version", {}))
+            v = c.get("version", {})
+            m = MODE["v"]
+            if m == "empty":
+                return self.send_json(200, {})
+            if m == "text":
+                b = b"OK"
+                self.send_response(200); self.send_header("Content-Type","text/plain")
+                self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+            if m == "gzip":
+                import gzip
+                b = gzip.compress(json.dumps(v).encode())
+                self.send_response(200); self.send_header("Content-Type","application/json")
+                self.send_header("Content-Encoding","gzip")
+                self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+            return self.send_json(200, v)
         if low.startswith("/cdn") or low.endswith((".zip",".bin",".obb",".bundle",".unity3d",".dat",".csv",".txt",".xml",".png",".jpg")):
             return self.send_json(404, {"error": "not_found", "path": u.path})
         return self.send_json(200, c.get("default", {}))
