@@ -4,8 +4,48 @@ from urllib.parse import urlparse
 
 PORT = int(os.environ.get("PORT", "3000"))
 PUBLIC = os.environ.get("PUBLIC_URL", "https://ff114-sonda.onrender.com").rstrip("/")
+U = PUBLIC
+
+def _vi(n):
+    out = b""
+    n = int(n)
+    while True:
+        b = n & 0x7F
+        n >>= 7
+        if n:
+            out += bytes([b | 0x80])
+        else:
+            return out + bytes([b])
+
+def _tag(f, w):
+    return _vi((f << 3) | w)
+
+def _pb_bool(f, v):
+    return _tag(f, 0) + _vi(1 if v else 0)
+
+def _pb_int(f, v):
+    return _tag(f, 0) + _vi(v)
+
+def _pb_str(f, s):
+    b = str(s).encode()
+    return _tag(f, 2) + _vi(len(b)) + b
+
+def build_verinfo(U):
+    # ordem de declaracao da classe HttpVerInfo extraida do global-metadata.dat
+    return b"".join([
+        _pb_bool(1, True),                 # is_server_open
+        _pb_str(5, U + "/cdn/billboard/"), # billboard_cdn_url
+        _pb_str(8, "1.114.1"),             # remote_version
+        _pb_str(9, "1.114.1"),             # remote_option_version
+        _pb_str(10, "1.114.1"),            # remote_option_version_astc
+        _pb_str(11, U + "/cdn/"),          # backup_cdn_url
+        _pb_str(23, U + "/cdn/img/"),      # img_cdn_url
+        _pb_str(24, U),                    # core_url
+        _pb_str(38, "OB50"),               # latest_release_version
+    ])
+
 MAX = 400
-MODE = {"v": "json"}
+MODE = {"v": "pb"}
 LOG = []
 LOCK = threading.Lock()
 
@@ -81,6 +121,14 @@ class H(BaseHTTPRequestHandler):
         if low.startswith("/live") or "version" in low or "ver.php" in low:
             v = c.get("version", {})
             m = MODE["v"]
+            if m == "pb":
+                b = build_verinfo(U)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+                return
             if m == "empty":
                 return self.send_json(200, {})
             if m == "text":
