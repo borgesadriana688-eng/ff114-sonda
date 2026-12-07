@@ -76,8 +76,8 @@ class H(BaseHTTPRequestHandler):
         low = u.path.lower()
         if low.startswith("/live") or "version" in low or "ver.php" in low:
             return self.send_json(200, c.get("version", {}))
-        if low.startswith("/cdn"):
-            return self.send_json(200, c.get("cdn", {"ok": True}))
+        if low.startswith("/cdn") or low.endswith((".zip",".bin",".obb",".bundle",".unity3d",".dat",".csv",".txt",".xml",".png",".jpg")):
+            return self.send_json(404, {"error": "not_found", "path": u.path})
         return self.send_json(200, c.get("default", {}))
     def do_GET(self): self.handle_any("GET")
     def do_POST(self): self.handle_any("POST")
