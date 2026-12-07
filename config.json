@@ -1,17 +1,181 @@
 {
-  "version": {
-    "code": 0,
-    "ret": 0,
+ "version": {
+  "code": 0,
+  "ret": 0,
+  "msg": "",
+  "status": 0,
+  "err": 0,
+  "version": "1.114.1",
+  "remote_version": "1.114.1",
+  "ver": "1.114.1",
+  "is_open": true,
+  "is_server_open": true,
+  "server_open": true,
+  "force_update": false,
+  "force_to_restart_app": false,
+  "skipVersionCheck": true,
+  "notice": "",
+  "billboard_msg": "",
+  "announcement": "",
+  "cdnUrl": "https://ff114-sonda.onrender.com/cdn/",
+  "cdn_url": "https://ff114-sonda.onrender.com/cdn/",
+  "CDNAddr": "https://ff114-sonda.onrender.com/cdn/",
+  "serverUrl": "https://ff114-sonda.onrender.com",
+  "server_url": "https://ff114-sonda.onrender.com",
+  "GameServerAddr": "https://ff114-sonda.onrender.com",
+  "gameServerAddr": "https://ff114-sonda.onrender.com",
+  "ServerList": [
+   {
     "serverUrl": "https://ff114-sonda.onrender.com",
-    "cdnUrl": "https://ff114-sonda.onrender.com/cdn/",
-    "verAddr": "https://ff114-sonda.onrender.com/live/",
-    "version": "1.114.1",
-    "remote_version": "1.114.1",
-    "is_server_open": true,
+    "garenaOverride": "",
+    "garenaSandbox": "",
     "skipVersionCheck": true,
-    "force_to_restart_app": false,
-    "billboard_msg": ""
+    "region": "DEFAULT",
+    "name": "Sonda 114",
+    "status": 1,
+    "is_open": true
+   }
+  ],
+  "serverList": [
+   {
+    "serverUrl": "https://ff114-sonda.onrender.com",
+    "garenaOverride": "",
+    "garenaSandbox": "",
+    "skipVersionCheck": true,
+    "region": "DEFAULT",
+    "name": "Sonda 114",
+    "status": 1,
+    "is_open": true
+   }
+  ],
+  "server_list": [
+   {
+    "serverUrl": "https://ff114-sonda.onrender.com",
+    "garenaOverride": "",
+    "garenaSandbox": "",
+    "skipVersionCheck": true,
+    "region": "DEFAULT",
+    "name": "Sonda 114",
+    "status": 1,
+    "is_open": true
+   }
+  ],
+  "ServerListConfig": {
+   "ServerList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "serverList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "ScoreList": {}
   },
-  "cdn": {"ok": true},
-  "default": {}
+  "serverListConfig": {
+   "ServerList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "serverList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "ScoreList": {}
+  },
+  "data": {
+   "version": "1.114.1",
+   "serverUrl": "https://ff114-sonda.onrender.com",
+   "server_url": "https://ff114-sonda.onrender.com",
+   "cdnUrl": "https://ff114-sonda.onrender.com/cdn/",
+   "cdn_url": "https://ff114-sonda.onrender.com/cdn/",
+   "is_open": true,
+   "ServerList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "serverList": [
+    {
+     "serverUrl": "https://ff114-sonda.onrender.com",
+     "garenaOverride": "",
+     "garenaSandbox": "",
+     "skipVersionCheck": true,
+     "region": "DEFAULT",
+     "name": "Sonda 114",
+     "status": 1,
+     "is_open": true
+    }
+   ],
+   "ServerListConfig": {
+    "ServerList": [
+     {
+      "serverUrl": "https://ff114-sonda.onrender.com",
+      "garenaOverride": "",
+      "garenaSandbox": "",
+      "skipVersionCheck": true,
+      "region": "DEFAULT",
+      "name": "Sonda 114",
+      "status": 1,
+      "is_open": true
+     }
+    ],
+    "serverList": [
+     {
+      "serverUrl": "https://ff114-sonda.onrender.com",
+      "garenaOverride": "",
+      "garenaSandbox": "",
+      "skipVersionCheck": true,
+      "region": "DEFAULT",
+      "name": "Sonda 114",
+      "status": 1,
+      "is_open": true
+     }
+    ],
+    "ScoreList": {}
+   }
+  }
+ },
+ "cdn": {
+  "ok": true
+ },
+ "default": {}
 }
