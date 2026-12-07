@@ -44,8 +44,43 @@ def build_verinfo(U):
         _pb_str(38, "OB50"),               # latest_release_version
     ])
 
+
+try:
+    from Crypto.Cipher import AES
+    _HAS_AES = True
+except Exception:
+    _HAS_AES = False
+
+AES_KEY = b"Yg&tc%DEuh6%Zc^8"
+AES_IV = b"6oyZDr22E3ychjM%"
+
+def aes_dec(raw):
+    if not _HAS_AES:
+        return b""
+    n = len(raw) // 16 * 16
+    if n == 0:
+        return b""
+    return AES.new(AES_KEY, AES.MODE_CBC, AES_IV).decrypt(raw[:n])
+
+def aes_enc(data):
+    if not _HAS_AES:
+        return data
+    p = 16 - (len(data) % 16)
+    return AES.new(AES_KEY, AES.MODE_CBC, AES_IV).encrypt(data + bytes([p]) * p)
+
+def build_major_login_res(U, uid=100000001, region="BR", token="ff114_token"):
+    return b"".join([
+        _pb_int(1, uid),
+        _pb_str(2, region),
+        _pb_str(8, token),
+        _pb_str(10, U),
+        _pb_int(21, int(time.time())),
+        _tag(22, 2) + _vi(len(AES_KEY)) + AES_KEY,
+        _tag(23, 2) + _vi(len(AES_IV)) + AES_IV,
+    ])
+
 MAX = 400
-MODE = {"v": "json"}
+MODE = {"v": "json", "ml": "pb"}
 LOG = []
 LOCK = threading.Lock()
 
@@ -92,9 +127,9 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         text, raw = self.read_body()
         if text is not None:
-            body = text[:2000]
+            body = text[:4000]
         elif raw:
-            body = "base64:" + base64.b64encode(raw[:600]).decode()
+            body = "base64:" + base64.b64encode(raw[:3000]).decode()
         else:
             body = ""
         path = u.path.rstrip("/") or "/"
@@ -102,6 +137,9 @@ class H(BaseHTTPRequestHandler):
         if path == "/__log":
             with LOCK:
                 return self.send_json(200, {"total": len(LOG), "requests": LOG[-150:]})
+        if path.startswith("/__mode/ml/"):
+            MODE["ml"] = path.split("/__mode/ml/", 1)[1]
+            return self.send_json(200, {"ml": MODE["ml"]})
         if path.startswith("/__mode/"):
             MODE["v"] = path.split("/__mode/",1)[1]
             return self.send_json(200, {"mode": MODE["v"]})
@@ -118,6 +156,29 @@ class H(BaseHTTPRequestHandler):
 
         c = cfg()
         low = u.path.lower()
+
+        if "majorlogin" in low or "major_login" in low:
+            raw_b = raw
+            try:
+                txt = raw.decode("utf-8", "ignore").strip()
+                if txt and all(ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=" for ch in txt):
+                    raw_b = base64.b64decode(txt + "=" * (-len(txt) % 4))
+            except Exception:
+                pass
+            dec = aes_dec(raw_b)
+            printable = "".join(chr(x) if 32 <= x < 127 else "." for x in dec)
+            rec({"t": time.strftime("%H:%M:%S"), "m": "DECRYPT", "p": "/MajorLogin",
+                 "q": "", "host": "local", "ct": "aes", "n": len(dec),
+                 "b": printable[:1500]})
+            out = build_major_login_res(PUBLIC)
+            if MODE["ml"] == "enc":
+                out = aes_enc(out)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+            return
         if low.startswith("/live") or "version" in low or "ver.php" in low:
             v = c.get("version", {})
             m = MODE["v"]
