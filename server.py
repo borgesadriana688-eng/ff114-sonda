@@ -1,0 +1,90 @@
+import os, json, time, threading, base64
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+PORT = int(os.environ.get("PORT", "3000"))
+PUBLIC = os.environ.get("PUBLIC_URL", "https://ff114-sonda.onrender.com").rstrip("/")
+MAX = 400
+LOG = []
+LOCK = threading.Lock()
+
+def cfg():
+    try:
+        return json.load(open("config.json"))
+    except Exception:
+        return {}
+
+def rec(e):
+    with LOCK:
+        LOG.append(e)
+        if len(LOG) > MAX:
+            del LOG[:len(LOG)-MAX]
+    try:
+        with open("requests.log", "a") as f:
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self, *a):
+        pass
+    def send_json(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+    def read_body(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except Exception:
+            n = 0
+        raw = self.rfile.read(n) if n > 0 else b""
+        try:
+            return raw.decode("utf-8"), raw
+        except Exception:
+            return None, raw
+    def handle_any(self, method):
+        u = urlparse(self.path)
+        text, raw = self.read_body()
+        if text is not None:
+            body = text[:2000]
+        elif raw:
+            body = "base64:" + base64.b64encode(raw[:600]).decode()
+        else:
+            body = ""
+        path = u.path.rstrip("/") or "/"
+
+        if path == "/__log":
+            with LOCK:
+                return self.send_json(200, {"total": len(LOG), "requests": LOG[-150:]})
+        if path == "/__clear":
+            with LOCK:
+                LOG.clear()
+            return self.send_json(200, {"ok": True})
+        if path == "/health":
+            return self.send_json(200, {"ok": True, "public": PUBLIC, "logged": len(LOG)})
+
+        rec({"t": time.strftime("%H:%M:%S"), "m": method, "p": u.path,
+             "q": u.query, "host": self.headers.get("Host"),
+             "ct": self.headers.get("Content-Type"), "n": len(raw), "b": body})
+
+        c = cfg()
+        low = u.path.lower()
+        if low.startswith("/live") or "version" in low or "ver.php" in low:
+            return self.send_json(200, c.get("version", {}))
+        if low.startswith("/cdn"):
+            return self.send_json(200, c.get("cdn", {"ok": True}))
+        return self.send_json(200, c.get("default", {}))
+    def do_GET(self): self.handle_any("GET")
+    def do_POST(self): self.handle_any("POST")
+    def do_HEAD(self): self.handle_any("HEAD")
+    def do_PUT(self): self.handle_any("PUT")
+    def do_OPTIONS(self): self.handle_any("OPTIONS")
+
+if __name__ == "__main__":
+    print("sonda 1.114 on %s" % PORT, flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

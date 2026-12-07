@@ -1,0 +1,17 @@
+{
+  "version": {
+    "code": 0,
+    "ret": 0,
+    "serverUrl": "https://ff114-sonda.onrender.com",
+    "cdnUrl": "https://ff114-sonda.onrender.com/cdn/",
+    "verAddr": "https://ff114-sonda.onrender.com/live/",
+    "version": "1.114.1",
+    "remote_version": "1.114.1",
+    "is_server_open": true,
+    "skipVersionCheck": true,
+    "force_to_restart_app": false,
+    "billboard_msg": ""
+  },
+  "cdn": {"ok": true},
+  "default": {}
+}
