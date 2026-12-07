@@ -45,7 +45,7 @@ def build_verinfo(U):
     ])
 
 MAX = 400
-MODE = {"v": "pb"}
+MODE = {"v": "json"}
 LOG = []
 LOCK = threading.Lock()
 
