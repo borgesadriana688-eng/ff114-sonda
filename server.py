@@ -68,15 +68,32 @@ def aes_enc(data):
     p = 16 - (len(data) % 16)
     return AES.new(AES_KEY, AES.MODE_CBC, AES_IV).encrypt(data + bytes([p]) * p)
 
-def build_major_login_res(U, uid=100000001, region="BR", token="ff114_token"):
+def build_major_login_res(U, uid=100000001):
+    # MajorLoginRes (schema real): account_id, lock/noti/ip_region, token, ttl,
+    # server_url, emulator_score, kts, aes_ak, aes_aiv
     return b"".join([
         _pb_int(1, uid),
-        _pb_str(2, region),
-        _pb_str(8, token),
+        _pb_str(2, "BR"),
+        _pb_str(3, "BR"),
+        _pb_str(4, "BR"),
+        _pb_str(8, "ff114_token"),
+        _pb_int(9, 86400),
         _pb_str(10, U),
+        _pb_int(11, 0),
         _pb_int(21, int(time.time())),
         _tag(22, 2) + _vi(len(AES_KEY)) + AES_KEY,
         _tag(23, 2) + _vi(len(AES_IV)) + AES_IV,
+    ])
+
+def build_login_data_res(U, uid=100000001):
+    # GetLoginDataRes: account_id, region, nickname, level, exp, likes
+    return b"".join([
+        _pb_int(1, uid),
+        _pb_str(3, "BR"),
+        _pb_str(4, "Player114"),
+        _pb_int(6, 1),
+        _pb_int(7, 0),
+        _pb_int(21, 0),
     ])
 
 MAX = 400
@@ -156,6 +173,17 @@ class H(BaseHTTPRequestHandler):
 
         c = cfg()
         low = u.path.lower()
+
+        if "getlogindata" in low:
+            out = build_login_data_res(PUBLIC)
+            if MODE["ml"] == "enc":
+                out = aes_enc(out)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+            return
 
         if "majorlogin" in low or "major_login" in low:
             raw_b = raw
